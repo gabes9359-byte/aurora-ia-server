@@ -1,0 +1,55 @@
+
+import express from "express";
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({
+    app: "Aurora IA",
+    status: "Servidor funcionando"
+  });
+});
+
+app.get("/health", (req, res) => {
+  res.json({ online: true });
+});
+
+app.post("/chat", async (req, res) => {
+  try {
+    const { message, character, description, mode } = req.body;
+
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({
+        error: "Mensagem inválida"
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(503).json({
+        error: "IA ainda não configurada",
+        message: "A chave de IA ainda não foi adicionada ao servidor."
+      });
+    }
+
+    return res.status(503).json({
+      error: "Integração em preparação",
+      message: "O servidor recebeu sua mensagem. A conexão com o modelo será ativada na próxima etapa."
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "Erro interno do servidor"
+    });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Aurora IA online na porta ${PORT}`);
+});
